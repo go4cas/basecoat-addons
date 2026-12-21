@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A sample dashboard built with Basecoat UI on the Mira style, without Tailwind: prebuilt CSS, a small utilities file and a status-category stylesheet.">
+  <link rel="icon" href="data:,">
+  <title>Basecoat add-ons</title>
+  <script>
+    // The mode saved by basecoat.theme.toggle(), before first paint
+    try { if (localStorage.getItem('themeMode') === 'dark') document.documentElement.classList.add('dark'); } catch (_) {}
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/basecoat-css@1.4.8/dist/basecoat-mira.cdn.min.css">
+  <link rel="stylesheet" href="utilities.css">
+  <link rel="stylesheet" href="components/status/status.css">
+  <link rel="stylesheet" href="components/timeline/timeline.css">
+  <link rel="stylesheet" href="components/stepper/stepper.css">
+  <style>
+    /* Basecoat 1.4.8 Mira: destructive buttons put red-600 text on a red tint (4:1).
+       Darker red in light mode, near-white in dark mode, so the hover tint also passes 4.5:1. */
+    .btn[data-variant="destructive"] { color: oklch(44.4% 0.177 26.899); }
+    html.dark .btn[data-variant="destructive"] { color: var(--foreground); }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/basecoat-css@1.4.8/dist/js/all.min.js" defer></script>
+  <script src="components/stepper/stepper.js" defer></script>
+</head>
+<body>
+  <header class="border-b">
+    <div class="max-w-4xl mx-auto px-4 py-2 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <span class="avatar size-8 rounded-lg bg-muted"><span aria-hidden="true" class="font-semibold text-foreground">A</span></span>
+        <strong class="text-sm font-semibold">Acme Studio</strong>
+        <span class="badge" data-variant="secondary">Mira</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" data-tooltip="Toggle dark mode" data-side="bottom" onclick="window.basecoat.theme.toggle()" class="btn" data-variant="outline" data-size="icon-sm">
+          <span class="sr-only dark:hidden">Switch to dark mode</span>
+          <span class="sr-only hidden dark:inline">Switch to light mode</span>
+          <span class="hidden dark:block"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></svg></span>
+          <span class="block dark:hidden"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></svg></span>
+        </button>
+        <div id="account-menu" class="dropdown-menu">
+          <button type="button" id="account-menu-trigger" aria-haspopup="menu" aria-controls="account-menu-menu" aria-expanded="false" class="btn" data-variant="ghost" data-size="sm">
+            <span class="avatar size-6 rounded-full bg-muted"><span aria-hidden="true" class="text-xs font-medium text-foreground">JD</span></span>
+            Account
+          </button>
+          <div id="account-menu-popover" data-popover aria-hidden="true" data-align="end" class="w-48">
+            <div role="menu" id="account-menu-menu" aria-labelledby="account-menu-trigger">
+              <div role="group" aria-labelledby="account-menu-label">
+                <div data-group-label aria-hidden="true" id="account-menu-label">My account</div>
+                <div role="menuitem"><span>Profile</span><kbd>⇧⌘P</kbd></div>
+                <div role="menuitem"><span>Billing</span><kbd>⌘B</kbd></div>
+                <div role="menuitem" onclick="document.getElementById('edit-profile').showModal()"><span>Edit profile…</span><kbd>⌘E</kbd></div>
+              </div>
+              <hr role="separator" />
+              <div role="group">
+                <div role="menuitem">Support</div>
+                <div role="menuitem" aria-disabled="true">API (soon)</div>
+              </div>
+              <hr role="separator" />
+              <div role="group">
+                <div role="menuitem"><span>Log out</span><kbd>⇧⌘Q</kbd></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 py-6 grid gap-6">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-semibold">Dashboard</h1>
+        <p class="text-sm text-muted-foreground">Basecoat components on the Mira style, with no Tailwind.</p>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" class="btn" data-variant="outline" onclick="document.getElementById('edit-profile').showModal()">Edit profile</button>
+        <button type="button" class="btn" onclick="document.getElementById('toaster').toast({ category: 'success', title: 'Report exported', description: 'Q4 summary saved as PDF.', action: { label: 'Open' } })">
+          <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></svg>
+          Export
+        </button>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid sm:grid-cols-3 gap-4">
+      <div class="card">
+        <header>
+          <p>Revenue</p>
+          <h2 class="text-2xl tabular-nums">$45,231</h2>
+          <div class="card-action"><span class="badge" data-variant="secondary">+20.1%</span></div>
+        </header>
+        <section><div class="progress" role="progressbar" aria-label="Revenue target" aria-valuenow="72" aria-valuemin="0" aria-valuemax="100"><span style="width: 72%"></span></div></section>
+      </div>
+      <div class="card">
+        <header>
+          <p>Subscribers</p>
+          <h2 class="text-2xl tabular-nums">2,350</h2>
+          <div class="card-action"><span class="badge" data-variant="secondary">+180</span></div>
+        </header>
+        <section><div class="progress" role="progressbar" aria-label="Subscriber target" aria-valuenow="47" aria-valuemin="0" aria-valuemax="100"><span style="width: 47%"></span></div></section>
+      </div>
+      <div class="card">
+        <header>
+          <p>Churn</p>
+          <h2 class="text-2xl tabular-nums">1.8%</h2>
+          <div class="card-action"><span class="badge" data-status="error">+0.4%</span></div>
+        </header>
+        <section><div class="progress" role="progressbar" aria-label="Churn budget used" aria-valuenow="90" aria-valuemin="0" aria-valuemax="100"><span style="width: 90%"></span></div></section>
+      </div>
+    </div>
+
+    <div class="alert">
+      <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"/></svg>
+      <h2>No Tailwind on this page</h2>
+      <p>Just the prebuilt Basecoat CSS (Mira), a 3 KB utilities file, Basecoat's JavaScript, and our own add-ons: status categories, a timeline and a stepper.</p>
+    </div>
+
+    <!-- Status categories (status.css) -->
+    <div class="card">
+      <header>
+        <h2>Deliveries today</h2>
+        <p>Seven status categories from <code>status.css</code>. Pick one to filter. Sample data.</p>
+      </header>
+      <section>
+        <div class="tabs" id="dl-tabs">
+          <nav role="tablist" aria-label="Deliveries view" aria-orientation="horizontal">
+            <button type="button" role="tab" id="dl-tab-board" aria-controls="dl-panel-board" aria-selected="true" tabindex="0">Board</button>
+            <button type="button" role="tab" id="dl-tab-ref" aria-controls="dl-panel-ref" aria-selected="false" tabindex="-1">Categories</button>
+          </nav>
+          <div role="tabpanel" id="dl-panel-board" aria-labelledby="dl-tab-board" tabindex="0">
+            <div class="grid gap-4">
+              <div id="dl-bar" class="status-bar" role="img"></div>
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div id="dl-filters" class="flex flex-wrap gap-2" role="group" aria-label="Filter deliveries by status"></div>
+                <label class="label gap-2 text-sm"><input type="checkbox" role="switch" id="dl-solid" class="input">Solid badges</label>
+              </div>
+              <div class="table-container">
+                <table class="table">
+                  <thead><tr><th>Delivery</th><th>Customer</th><th>Status</th><th>Progress</th><th class="text-end">Updated</th></tr></thead>
+                  <tbody id="dl-rows"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div role="tabpanel" id="dl-panel-ref" aria-labelledby="dl-tab-ref" tabindex="0" hidden>
+            <div class="table-container">
+              <table class="table">
+                <thead><tr><th>Category</th><th>Solid</th><th>Meaning</th><th>Example statuses</th></tr></thead>
+                <tbody id="dl-ref"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Our own components: timeline.css, stepper.css + .js -->
+    <div class="card">
+      <header>
+        <h2>Timeline</h2>
+        <p>An add-on component in <code>timeline.css</code>: CSS only, built on Basecoat's colour variables and the status standard.</p>
+      </header>
+      <section>
+        <div class="tabs" id="tl-tabs">
+          <nav role="tablist" aria-label="Timeline variants" aria-orientation="horizontal">
+            <button type="button" role="tab" id="tl-tab-default" aria-controls="tl-panel-default" aria-selected="true" tabindex="0">Default</button>
+            <button type="button" role="tab" id="tl-tab-status" aria-controls="tl-panel-status" aria-selected="false" tabindex="-1">Icons and status</button>
+            <button type="button" role="tab" id="tl-tab-card" aria-controls="tl-panel-card" aria-selected="false" tabindex="-1">Cards</button>
+            <button type="button" role="tab" id="tl-tab-alternate" aria-controls="tl-panel-alternate" aria-selected="false" tabindex="-1">Alternate</button>
+            <button type="button" role="tab" id="tl-tab-horizontal" aria-controls="tl-panel-horizontal" aria-selected="false" tabindex="-1">Horizontal</button>
+          </nav>
+          <div role="tabpanel" id="tl-panel-default" aria-labelledby="tl-tab-default" aria-label="Timeline: activity" tabindex="0">
+            <ol class="timeline">
+              <li><div><h3>Invoice INV003 sent</h3><time>08:02</time><p>Sent to Fabrikam Foods.</p></div></li>
+              <li><div><h3>Payment received</h3><time>09:15</time><p>INV001, $250.00 by credit card.</p></div></li>
+              <li><div><h3>Jordan Doe joined the team</h3><time>10:40</time></div></li>
+              <li><div><h3>Weekly report generated</h3><time>11:05</time><p>Shared with 4 people.</p></div></li>
+            </ol>
+          </div>
+          <div role="tabpanel" id="tl-panel-status" aria-labelledby="tl-tab-status" aria-label="Timeline: delivery DL-2043" tabindex="0" hidden>
+            <ol class="timeline">
+              <li data-status="success"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg><div><h3>Order placed</h3><time>07:58</time></div></li>
+              <li data-status="success"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M223.68,66.15,135.68,18a15.88,15.88,0,0,0-15.36,0l-88,48.17a16,16,0,0,0-8.32,14v95.64a16,16,0,0,0,8.32,14l88,48.17a15.88,15.88,0,0,0,15.36,0l88-48.17a16,16,0,0,0,8.32-14V80.18A16,16,0,0,0,223.68,66.15ZM128,32l80.34,44-29.77,16.3-80.35-44ZM128,120,47.66,76l33.9-18.56,80.34,44ZM40,90l80,43.78v85.79L40,175.82Zm176,85.78h0l-80,43.79V133.82l32-17.51V152a8,8,0,0,0,16,0V107.55L216,90v85.77Z"/></svg><div><h3>Packed</h3><time>08:31</time><p>2 parcels, 4.2 kg.</p></div></li>
+              <li data-status="active"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M232,128a104,104,0,0,1-208,0c0-41,23.81-78.36,60.66-95.27a8,8,0,0,1,6.68,14.54C60.15,61.59,40,93.27,40,128a88,88,0,0,0,176,0c0-34.73-20.15-66.41-51.34-80.73a8,8,0,0,1,6.68-14.54C208.19,49.64,232,87,232,128Z"/></svg><div><h3>Out for delivery</h3><time>09:12</time><p>Driver Sam, van 14.</p></div></li>
+              <li data-status="error"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M165.66,101.66,139.31,128l26.35,26.34a8,8,0,0,1-11.32,11.32L128,139.31l-26.34,26.35a8,8,0,0,1-11.32-11.32L116.69,128,90.34,101.66a8,8,0,0,1,11.32-11.32L128,116.69l26.34-26.35a8,8,0,0,1,11.32,11.32ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg><div><h3>Delivery failed</h3><time>10:03</time><p>Nobody home. A card was left.</p></div></li>
+              <li data-status="waiting"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216ZM112,96v64a8,8,0,0,1-16,0V96a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V96a8,8,0,0,1,16,0Z"/></svg><div><h3>Awaiting rebooking</h3><time>10:05</time><p>The customer has been emailed.</p></div></li>
+              <li data-status="not-started"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M96.26,37.05A8,8,0,0,1,102,27.29a104.11,104.11,0,0,1,52,0,8,8,0,0,1-2,15.75,8.15,8.15,0,0,1-2-.26,88.09,88.09,0,0,0-44,0A8,8,0,0,1,96.26,37.05ZM53.79,55.14a104.05,104.05,0,0,0-26,45,8,8,0,0,0,15.42,4.27,88,88,0,0,1,22-38.09A8,8,0,0,0,53.79,55.14ZM43.21,151.55a8,8,0,1,0-15.42,4.28,104.12,104.12,0,0,0,26,45,8,8,0,0,0,11.41-11.22A88.14,88.14,0,0,1,43.21,151.55ZM150,213.22a88,88,0,0,1-44,0,8,8,0,1,0-4,15.49,104.11,104.11,0,0,0,52,0,8,8,0,0,0-4-15.49ZM222.65,146a8,8,0,0,0-9.85,5.58,87.91,87.91,0,0,1-22,38.08,8,8,0,1,0,11.42,11.21,104,104,0,0,0,26-45A8,8,0,0,0,222.65,146Zm-9.86-41.54a8,8,0,0,0,15.42-4.28,104,104,0,0,0-26-45,8,8,0,1,0-11.41,11.22A88,88,0,0,1,212.79,104.45Z"/></svg><div><h3>Second attempt</h3><time>Tomorrow, 08:00–12:00</time></div></li>
+            </ol>
+          </div>
+          <div role="tabpanel" id="tl-panel-card" aria-labelledby="tl-tab-card" aria-label="Timeline: release notes" tabindex="0" hidden>
+            <ol class="timeline" data-variant="card">
+              <li data-status="success"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M223.85,47.12a16,16,0,0,0-15-15c-12.58-.75-44.73.4-71.41,27.07L132.69,64H74.36A15.91,15.91,0,0,0,63,68.68L28.7,103a16,16,0,0,0,9.07,27.16l38.47,5.37,44.21,44.21,5.37,38.49a15.94,15.94,0,0,0,10.78,12.92,16.11,16.11,0,0,0,5.1.83A15.91,15.91,0,0,0,153,227.3L187.32,193A15.91,15.91,0,0,0,192,181.64V123.31l4.77-4.77C223.45,91.86,224.6,59.71,223.85,47.12ZM74.36,80h42.33L77.16,119.52,40,114.34Zm74.41-9.45a76.65,76.65,0,0,1,59.11-22.47,76.46,76.46,0,0,1-22.42,59.16L128,164.68,91.32,128ZM176,181.64,141.67,216l-5.19-37.17L176,139.31Zm-74.16,9.5C97.34,201,82.29,224,40,224a8,8,0,0,1-8-8c0-42.29,23-57.34,32.86-61.85a8,8,0,0,1,6.64,14.56c-6.43,2.93-20.62,12.36-23.12,38.91,26.55-2.5,36-16.69,38.91-23.12a8,8,0,1,1,14.56,6.64Z"/></svg><div><h3>Version 2.4</h3><time>12 Dec</time><p>Status badges now follow one colour standard in light and dark mode.</p></div></li>
+              <li><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M197.58,129.06,146,110l-19-51.62a15.92,15.92,0,0,0-29.88,0L78,110l-51.62,19a15.92,15.92,0,0,0,0,29.88L78,178l19,51.62a15.92,15.92,0,0,0,29.88,0L146,178l51.62-19a15.92,15.92,0,0,0,0-29.88ZM137,164.22a8,8,0,0,0-4.74,4.74L112,223.85,91.78,169A8,8,0,0,0,87,164.22L32.15,144,87,123.78A8,8,0,0,0,91.78,119L112,64.15,132.22,119a8,8,0,0,0,4.74,4.74L191.85,144ZM144,40a8,8,0,0,1,8-8h16V16a8,8,0,0,1,16,0V32h16a8,8,0,0,1,0,16H184V64a8,8,0,0,1-16,0V48H152A8,8,0,0,1,144,40ZM248,88a8,8,0,0,1-8,8h-8v8a8,8,0,0,1-16,0V96h-8a8,8,0,0,1,0-16h8V72a8,8,0,0,1,16,0v8h8A8,8,0,0,1,248,88Z"/></svg><div><h3>Version 2.3</h3><time>28 Nov</time><p>Faster invoice search and a new weekly report.</p></div></li>
+              <li><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></svg><div><h3>Version 2.2</h3><time>14 Nov</time><p>Bulk export for deliveries, and Phosphor icons throughout.</p></div></li>
+            </ol>
+          </div>
+          <div role="tabpanel" id="tl-panel-alternate" aria-labelledby="tl-tab-alternate" aria-label="Timeline: milestones" tabindex="0" hidden>
+            <ol class="timeline" data-variant="alternate">
+              <li><div><h3>Acme Studio founded</h3><time>2019</time><p>Two people and one van.</p></div></li>
+              <li><div><h3>First 100 customers</h3><time>2021</time><p>Mostly local retailers.</p></div></li>
+              <li><div><h3>Cape Town office opens</h3><time>2023</time><p>Our first office outside Johannesburg.</p></div></li>
+              <li><div><h3>One million deliveries</h3><time>2025</time><p>Across 40 cities.</p></div></li>
+            </ol>
+          </div>
+          <div role="tabpanel" id="tl-panel-horizontal" aria-labelledby="tl-tab-horizontal" aria-label="Timeline: order tracking" tabindex="0" hidden>
+            <ol class="timeline" data-orientation="horizontal" tabindex="0" aria-label="Order tracking">
+              <li data-status="success"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg><div><h3>Ordered</h3><time>Mon 08:02</time></div></li>
+              <li data-status="success"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M223.68,66.15,135.68,18a15.88,15.88,0,0,0-15.36,0l-88,48.17a16,16,0,0,0-8.32,14v95.64a16,16,0,0,0,8.32,14l88,48.17a15.88,15.88,0,0,0,15.36,0l88-48.17a16,16,0,0,0,8.32-14V80.18A16,16,0,0,0,223.68,66.15ZM128,32l80.34,44-29.77,16.3-80.35-44ZM128,120,47.66,76l33.9-18.56,80.34,44ZM40,90l80,43.78v85.79L40,175.82Zm176,85.78h0l-80,43.79V133.82l32-17.51V152a8,8,0,0,0,16,0V107.55L216,90v85.77Z"/></svg><div><h3>Packed</h3><time>Mon 14:30</time></div></li>
+              <li data-status="success"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M255.42,117l-14-35A15.93,15.93,0,0,0,226.58,72H192V64a8,8,0,0,0-8-8H32A16,16,0,0,0,16,72V184a16,16,0,0,0,16,16H49a32,32,0,0,0,62,0h50a32,32,0,0,0,62,0h17a16,16,0,0,0,16-16V120A7.94,7.94,0,0,0,255.42,117ZM192,88h34.58l9.6,24H192ZM32,72H176v64H32ZM80,208a16,16,0,1,1,16-16A16,16,0,0,1,80,208Zm81-24H111a32,32,0,0,0-62,0H32V152H176v12.31A32.11,32.11,0,0,0,161,184Zm31,24a16,16,0,1,1,16-16A16,16,0,0,1,192,208Zm48-24H223a32.06,32.06,0,0,0-31-24V128h48Z"/></svg><div><h3>Shipped</h3><time>Tue 07:15</time></div></li>
+              <li data-status="active"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M232,128a104,104,0,0,1-208,0c0-41,23.81-78.36,60.66-95.27a8,8,0,0,1,6.68,14.54C60.15,61.59,40,93.27,40,128a88,88,0,0,0,176,0c0-34.73-20.15-66.41-51.34-80.73a8,8,0,0,1,6.68-14.54C208.19,49.64,232,87,232,128Z"/></svg><div><h3>Out for delivery</h3><time>Wed 08:40</time></div></li>
+              <li data-status="not-started"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M96.26,37.05A8,8,0,0,1,102,27.29a104.11,104.11,0,0,1,52,0,8,8,0,0,1-2,15.75,8.15,8.15,0,0,1-2-.26,88.09,88.09,0,0,0-44,0A8,8,0,0,1,96.26,37.05ZM53.79,55.14a104.05,104.05,0,0,0-26,45,8,8,0,0,0,15.42,4.27,88,88,0,0,1,22-38.09A8,8,0,0,0,53.79,55.14ZM43.21,151.55a8,8,0,1,0-15.42,4.28,104.12,104.12,0,0,0,26,45,8,8,0,0,0,11.41-11.22A88.14,88.14,0,0,1,43.21,151.55ZM150,213.22a88,88,0,0,1-44,0,8,8,0,1,0-4,15.49,104.11,104.11,0,0,0,52,0,8,8,0,0,0-4-15.49ZM222.65,146a8,8,0,0,0-9.85,5.58,87.91,87.91,0,0,1-22,38.08,8,8,0,1,0,11.42,11.21,104,104,0,0,0,26-45A8,8,0,0,0,222.65,146Zm-9.86-41.54a8,8,0,0,0,15.42-4.28,104,104,0,0,0-26-45,8,8,0,1,0-11.41,11.22A88,88,0,0,1,212.79,104.45Z"/></svg><div><h3>Delivered</h3><time>Expected Wed</time></div></li>
+            </ol>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="card">
+      <header>
+        <h2>Stepper</h2>
+        <p>An add-on component in <code>stepper.css</code> and <code>stepper.js</code>, registered with <code>window.basecoat</code> like Basecoat's own.</p>
+      </header>
+      <section class="grid md:grid-cols-2 gap-6">
+        <form class="stepper" id="ship-stepper" aria-label="Create a shipment">
+          <ol>
+            <li aria-current="step"><div><h3>Sender</h3><p>Who is shipping</p></div></li>
+            <li><div><h3>Recipient</h3><p>Where it goes</p></div></li>
+            <li><div><h3>Package</h3><p>Size and weight</p></div></li>
+            <li><div><h3>Review</h3><p>Check and confirm</p></div></li>
+          </ol>
+          <section class="grid gap-3" aria-label="Step 1: Sender">
+          <div role="group" class="field"><label for="ship-1">Sender name</label><input class="input" type="text" id="ship-1" value="Acme Studio" /></div>
+          <div role="group" class="field"><label for="ship-2">Pickup address</label><input class="input" type="text" id="ship-2" value="12 Long Street, Cape Town" /></div>
+          </section>
+          <section class="grid gap-3" aria-label="Step 2: Recipient">
+          <div role="group" class="field"><label for="ship-3">Recipient name</label><input class="input" type="text" id="ship-3" value="Fabrikam Foods" /></div>
+          <div role="group" class="field"><label for="ship-4">Delivery address</label><input class="input" type="text" id="ship-4" value="8 Main Road, Durban" /></div>
+          </section>
+          <section class="grid gap-3" aria-label="Step 3: Package">
+          <div role="group" class="field"><label for="ship-5">Weight in kg</label><input class="input" type="number" id="ship-5" value="4.2" /></div>
+          <div role="group" class="field"><label for="ship-6">Parcels</label><input class="input" type="number" id="ship-6" value="2" /></div>
+          </section>
+          <section class="grid gap-3" aria-label="Step 4: Review">
+            <p class="text-sm text-muted-foreground">2 parcels (4.2 kg) from Acme Studio, Cape Town, to Fabrikam Foods, Durban. Collection tomorrow morning.</p>
+          </section>
+          <footer>
+            <button type="button" class="btn" data-variant="outline" data-step="prev">Back</button>
+            <button type="button" class="btn" data-step="next" data-finish-label="Create shipment">Next</button>
+          </footer>
+        </form>
+        <div class="stepper" data-orientation="vertical" aria-label="Onboarding progress">
+          <ol>
+            <li data-state="complete"><div><h3>Create your account</h3><p>Done on 2 December</p></div></li>
+            <li data-state="complete"><div><h3>Verify your email</h3><p>Done on 2 December</p></div></li>
+            <li aria-current="step"><div><h3>Invite your team</h3><p>1 of 3 invitations accepted</p></div></li>
+            <li><div><h3>Connect billing</h3><p>Add a payment method</p></div></li>
+          </ol>
+        </div>
+      </section>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6">
+      <!-- Invoices -->
+      <div class="card md:col-span-2">
+        <header>
+          <h2>Recent invoices</h2>
+          <p>Your last five payments.</p>
+        </header>
+        <section>
+          <div class="table-container">
+            <table class="table">
+              <thead>
+                <tr><th>Invoice</th><th>Status</th><th>Method</th><th class="text-end">Amount</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="font-medium">INV001</td><td><span class="badge" data-status="success">Paid</span></td><td>Credit card</td><td class="text-end tabular-nums">$250.00</td></tr>
+                <tr><td class="font-medium">INV002</td><td><span class="badge" data-status="waiting">Awaiting payment</span></td><td>PayPal</td><td class="text-end tabular-nums">$150.00</td></tr>
+                <tr><td class="font-medium">INV003</td><td><span class="badge" data-status="warning">Overdue</span></td><td>Bank transfer</td><td class="text-end tabular-nums">$350.00</td></tr>
+                <tr><td class="font-medium">INV004</td><td><span class="badge" data-status="success">Paid</span></td><td>Credit card</td><td class="text-end tabular-nums">$450.00</td></tr>
+                <tr><td class="font-medium">INV005</td><td><span class="badge" data-status="success">Paid</span></td><td>PayPal</td><td class="text-end tabular-nums">$550.00</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- Settings with tabs -->
+      <div class="tabs w-full" id="settings-tabs">
+        <nav role="tablist" aria-label="Settings" aria-orientation="horizontal" class="w-full">
+          <button type="button" role="tab" id="settings-tab-1" aria-controls="settings-panel-1" aria-selected="true" tabindex="0">Preferences</button>
+          <button type="button" role="tab" id="settings-tab-2" aria-controls="settings-panel-2" aria-selected="false" tabindex="-1">Notifications</button>
+        </nav>
+        <div role="tabpanel" id="settings-panel-1" aria-labelledby="settings-tab-1" tabindex="0">
+          <div class="card" style="overflow: visible">
+            <header>
+              <h2>Preferences</h2>
+              <p>How the workspace looks and behaves.</p>
+            </header>
+            <section class="grid gap-4">
+              <div role="group" class="field">
+                <label id="region-label">Region</label>
+                <div id="region-select" class="select" data-placeholder="Pick a region">
+                  <button type="button" class="w-full" id="region-select-trigger" aria-labelledby="region-label" aria-haspopup="listbox" aria-expanded="false" aria-controls="region-select-listbox">
+                    <span>Pick a region</span>
+                    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg>
+                  </button>
+                  <div id="region-select-popover" data-popover aria-hidden="true">
+                    <div role="listbox" id="region-select-listbox" aria-orientation="vertical" aria-labelledby="region-select-trigger">
+                      <div role="option" data-value="eu">Europe (Frankfurt)</div>
+                      <div role="option" data-value="us">US East (Virginia)</div>
+                      <div role="option" data-value="af">Africa (Cape Town)</div>
+                      <div role="option" data-value="ap">Asia Pacific (Tokyo)</div>
+                    </div>
+                  </div>
+                  <input type="hidden" name="region" value="" />
+                </div>
+              </div>
+              <div role="group" class="field">
+                <label for="density">Density</label>
+                <input type="range" id="density" class="input w-full" min="0" max="100" value="60" />
+              </div>
+              <div role="group" class="field" data-orientation="horizontal">
+                <input type="checkbox" id="compact" role="switch" class="input" checked />
+                <label for="compact">Compact sidebar</label>
+              </div>
+            </section>
+            <footer>
+              <button type="button" class="btn" onclick="document.getElementById('toaster').toast({ category: 'success', title: 'Preferences saved' })">Save</button>
+            </footer>
+          </div>
+        </div>
+        <div role="tabpanel" id="settings-panel-2" aria-labelledby="settings-tab-2" tabindex="0" hidden>
+          <div class="card">
+            <header>
+              <h2>Notifications</h2>
+              <p>Choose what reaches your inbox.</p>
+            </header>
+            <section class="grid gap-4">
+              <div role="group" class="field" data-orientation="horizontal">
+                <input type="checkbox" id="n-invoices" role="switch" class="input" checked />
+                <label for="n-invoices">Invoice paid</label>
+              </div>
+              <div role="group" class="field" data-orientation="horizontal">
+                <input type="checkbox" id="n-weekly" role="switch" class="input" />
+                <label for="n-weekly">Weekly summary</label>
+              </div>
+              <div role="group" class="field" data-orientation="horizontal">
+                <input type="checkbox" id="n-security" role="switch" class="input" checked disabled />
+                <label for="n-security">Security alerts (always on)</label>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <!-- FAQ -->
+      <div class="card">
+        <header>
+          <h2>FAQ</h2>
+          <p>Native <code>&lt;details&gt;</code>, no JavaScript.</p>
+        </header>
+        <section>
+          <section class="accordion">
+            <details open>
+              <summary>Does this need Tailwind?<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></summary>
+              <section>No. The prebuilt CSS is plain CSS; the layout classes here come from a small utilities file.</section>
+            </details>
+            <details>
+              <summary>Which parts use JavaScript?<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></summary>
+              <section>The dropdown, select, tabs, popover and toasts. Cards, badges, alerts, progress, switches, the slider, tooltips, the hover card and this accordion are CSS only; dialogs and the sheet are native &lt;dialog&gt;.</section>
+            </details>
+            <details>
+              <summary>Can I switch styles?<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></summary>
+              <section>Yes: swap <code>basecoat-mira.cdn.min.css</code> for Vega, Nova, Maia, Lyra, Luma, Sera or Rhea.</section>
+            </details>
+          </section>
+        </section>
+        <footer class="flex items-center gap-2 text-sm text-muted-foreground">
+          Press <kbd class="kbd">⌘</kbd><kbd class="kbd">K</kbd> to search
+        </footer>
+      </div>
+    </div>
+
+    <!-- Playground: toasts, tooltips, overlays -->
+    <!-- Mira cards clip their content (overflow: hidden); let popovers escape. -->
+    <div class="card" style="overflow: visible">
+      <header>
+        <h2>Playground</h2>
+        <p>Toasts, tooltips, popovers and other overlays.</p>
+      </header>
+      <section class="grid gap-6">
+        <div class="grid gap-2">
+          <h3 class="text-sm font-medium">Toasts</h3>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="btn" data-variant="outline" onclick="document.getElementById('toaster').toast({ category: 'success', title: 'Payment received', description: '$250.00 from INV001.' })">Success</button>
+            <button type="button" class="btn" data-variant="outline" onclick="document.getElementById('toaster').toast({ category: 'info', title: 'New version available', description: 'Reload to get the latest features.', action: { label: 'Reload', onclick: () => location.reload() } })">Info</button>
+            <button type="button" class="btn" data-variant="outline" onclick="document.getElementById('toaster').toast({ category: 'warning', title: 'Storage almost full', description: 'You have used 92% of your plan.' })">Warning</button>
+            <button type="button" class="btn" data-variant="outline" onclick="document.getElementById('toaster').toast({ category: 'error', title: 'Upload failed', description: 'report.pdf is larger than 10 MB.' })">Error</button>
+            <button type="button" class="btn" data-variant="outline" onclick="const t = document.getElementById('toaster').toast({ category: 'loading', description: 'Generating report…' }); setTimeout(() => t.update({ category: 'success', description: 'Report ready.' }), 2000)">Loading → done</button>
+          </div>
+        </div>
+
+        <div class="grid gap-2">
+          <h3 class="text-sm font-medium">Tooltips <span class="text-muted-foreground font-normal">(CSS only)</span></h3>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="btn" data-variant="outline" data-tooltip="Shown above" data-side="top">Top</button>
+            <button type="button" class="btn" data-variant="outline" data-tooltip="Shown on the right" data-side="right">Right</button>
+            <button type="button" class="btn" data-variant="outline" data-tooltip="Shown below" data-side="bottom">Bottom</button>
+            <button type="button" class="btn" data-variant="outline" data-tooltip="Shown on the left" data-side="left">Left</button>
+            <button type="button" class="btn" data-variant="ghost" data-size="icon" data-tooltip="Settings" aria-label="Settings"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm88-29.84q.06-2.16,0-4.32l14.92-18.64a8,8,0,0,0,1.48-7.06,107.21,107.21,0,0,0-10.88-26.25,8,8,0,0,0-6-3.93l-23.72-2.64q-1.48-1.56-3-3L186,40.54a8,8,0,0,0-3.94-6,107.71,107.71,0,0,0-26.25-10.87,8,8,0,0,0-7.06,1.49L130.16,40Q128,40,125.84,40L107.2,25.11a8,8,0,0,0-7.06-1.48A107.6,107.6,0,0,0,73.89,34.51a8,8,0,0,0-3.93,6L67.32,64.27q-1.56,1.49-3,3L40.54,70a8,8,0,0,0-6,3.94,107.71,107.71,0,0,0-10.87,26.25,8,8,0,0,0,1.49,7.06L40,125.84Q40,128,40,130.16L25.11,148.8a8,8,0,0,0-1.48,7.06,107.21,107.21,0,0,0,10.88,26.25,8,8,0,0,0,6,3.93l23.72,2.64q1.49,1.56,3,3L70,215.46a8,8,0,0,0,3.94,6,107.71,107.71,0,0,0,26.25,10.87,8,8,0,0,0,7.06-1.49L125.84,216q2.16.06,4.32,0l18.64,14.92a8,8,0,0,0,7.06,1.48,107.21,107.21,0,0,0,26.25-10.88,8,8,0,0,0,3.93-6l2.64-23.72q1.56-1.48,3-3L215.46,186a8,8,0,0,0,6-3.94,107.71,107.71,0,0,0,10.87-26.25,8,8,0,0,0-1.49-7.06Zm-16.1-6.5a73.93,73.93,0,0,1,0,8.68,8,8,0,0,0,1.74,5.48l14.19,17.73a91.57,91.57,0,0,1-6.23,15L187,173.11a8,8,0,0,0-5.1,2.64,74.11,74.11,0,0,1-6.14,6.14,8,8,0,0,0-2.64,5.1l-2.51,22.58a91.32,91.32,0,0,1-15,6.23l-17.74-14.19a8,8,0,0,0-5-1.75h-.48a73.93,73.93,0,0,1-8.68,0,8,8,0,0,0-5.48,1.74L100.45,215.8a91.57,91.57,0,0,1-15-6.23L82.89,187a8,8,0,0,0-2.64-5.1,74.11,74.11,0,0,1-6.14-6.14,8,8,0,0,0-5.1-2.64L46.43,170.6a91.32,91.32,0,0,1-6.23-15l14.19-17.74a8,8,0,0,0,1.74-5.48,73.93,73.93,0,0,1,0-8.68,8,8,0,0,0-1.74-5.48L40.2,100.45a91.57,91.57,0,0,1,6.23-15L69,82.89a8,8,0,0,0,5.1-2.64,74.11,74.11,0,0,1,6.14-6.14A8,8,0,0,0,82.89,69L85.4,46.43a91.32,91.32,0,0,1,15-6.23l17.74,14.19a8,8,0,0,0,5.48,1.74,73.93,73.93,0,0,1,8.68,0,8,8,0,0,0,5.48-1.74L155.55,40.2a91.57,91.57,0,0,1,15,6.23L173.11,69a8,8,0,0,0,2.64,5.1,74.11,74.11,0,0,1,6.14,6.14,8,8,0,0,0,5.1,2.64l22.58,2.51a91.32,91.32,0,0,1,6.23,15l-14.19,17.74A8,8,0,0,0,199.87,123.66Z"/></svg></button>
+          </div>
+        </div>
+
+        <div class="grid gap-2">
+          <h3 class="text-sm font-medium">Overlays</h3>
+          <div class="flex flex-wrap items-center gap-2">
+            <div id="invite-popover" class="popover">
+              <button id="invite-popover-trigger" type="button" aria-expanded="false" aria-controls="invite-popover-popover" class="btn" data-variant="outline">Invite teammate</button>
+              <div id="invite-popover-popover" data-popover aria-hidden="true" inert data-align="start" class="w-72">
+                <header>
+                  <h4>Invite a teammate</h4>
+                  <p>They'll get an email with a join link.</p>
+                </header>
+                <form class="grid gap-2" onsubmit="event.preventDefault(); document.getElementById('toaster').toast({ category: 'success', title: 'Invite sent', description: this.elements.email.value }); document.getElementById('invite-popover-trigger').click()">
+                  <div class="grid grid-cols-3 items-center gap-4">
+                    <label class="label" for="invite-email">Email</label>
+                    <input type="email" id="invite-email" name="email" value="sam@example.com" class="input col-span-2 h-8" required />
+                  </div>
+                  <div class="grid grid-cols-3 items-center gap-4">
+                    <label class="label" for="invite-role">Role</label>
+                    <input type="text" id="invite-role" value="Editor" class="input col-span-2 h-8" />
+                  </div>
+                  <button type="submit" class="btn" data-size="sm">Send invite</button>
+                </form>
+              </div>
+            </div>
+
+            <button type="button" class="btn" data-variant="outline" onclick="document.getElementById('activity-sheet').showModal()">Open activity sheet</button>
+
+            <button type="button" class="btn" data-variant="destructive" onclick="document.getElementById('delete-project').showModal()">Delete project</button>
+
+            <span class="text-sm text-muted-foreground">Owner:</span>
+            <div class="hover-card w-fit">
+              <a href="#" class="btn" data-variant="link" onclick="event.preventDefault()">@jdoe</a>
+              <div data-popover class="flex w-64 gap-3">
+                <span class="avatar size-10 rounded-full bg-muted"><span aria-hidden="true">JD</span></span>
+                <div class="flex flex-col gap-0.5">
+                  <div class="font-semibold">Jordan Doe</div>
+                  <div>Design lead. Ships fast, writes tidy CSS.</div>
+                  <div class="mt-1 text-xs text-muted-foreground">Joined March 2024</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="delete-project" class="alert-dialog" role="alertdialog" aria-labelledby="delete-project-title" aria-describedby="delete-project-description">
+    <div>
+      <header>
+        <h2 id="delete-project-title">Delete "Acme Website"?</h2>
+        <p id="delete-project-description">This permanently deletes the project and its 128 files. This cannot be undone.</p>
+      </header>
+      <footer>
+        <button class="btn" data-variant="outline" onclick="this.closest('dialog').close()">Cancel</button>
+        <button class="btn" data-variant="destructive" onclick="this.closest('dialog').close(); document.getElementById('toaster').toast({ category: 'error', title: 'Project deleted', description: 'Just kidding, this is a demo.' })">Delete</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <dialog id="activity-sheet" class="sheet" data-side="right" aria-labelledby="activity-sheet-title" aria-describedby="activity-sheet-description" onclick="if (event.target === this) this.close()">
+    <div>
+      <header>
+        <h2 id="activity-sheet-title">Activity</h2>
+        <p id="activity-sheet-description">What happened in the workspace today.</p>
+      </header>
+      <section class="px-4 flex flex-col gap-4">
+        <div class="flex items-start gap-3"><span class="badge" data-variant="secondary">09:12</span><p class="text-sm">INV005 was paid by PayPal.</p></div>
+        <div class="flex items-start gap-3"><span class="badge" data-variant="secondary">10:40</span><p class="text-sm">Sam joined as Editor.</p></div>
+        <div class="flex items-start gap-3"><span class="badge" data-status="warning">11:05</span><p class="text-sm">INV003 is now overdue.</p></div>
+        <div class="flex items-start gap-3"><span class="badge" data-variant="secondary">14:30</span><p class="text-sm">Q4 report exported.</p></div>
+      </section>
+      <footer>
+        <button type="button" class="btn" data-variant="outline" onclick="this.closest('dialog').close()">Close</button>
+      </footer>
+      <button type="button" class="btn" data-variant="ghost" data-size="icon-sm" aria-label="Close sheet" onclick="this.closest('dialog').close()"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button>
+    </div>
+  </dialog>
+
+  <dialog id="edit-profile" class="dialog" aria-labelledby="edit-profile-title" aria-describedby="edit-profile-description" onpointerdown="this.dataset.backdropPress = event.target === this" onclick="if (event.target === this && this.dataset.backdropPress === 'true') this.close()">
+    <div class="sm:max-w-sm">
+      <header>
+        <h2 id="edit-profile-title">Edit profile</h2>
+        <p id="edit-profile-description">Make changes to your profile here. Click save when you're done.</p>
+      </header>
+      <section>
+        <form class="grid gap-4">
+          <div class="grid gap-2">
+            <label class="label" for="edit-profile-name">Name</label>
+            <input class="input" type="text" value="Jordan Doe" id="edit-profile-name" autofocus />
+          </div>
+          <div class="grid gap-2">
+            <label class="label" for="edit-profile-username">Username</label>
+            <input class="input" type="text" value="@jdoe" id="edit-profile-username" />
+          </div>
+        </form>
+      </section>
+      <footer>
+        <button type="button" class="btn" data-variant="outline" onclick="this.closest('dialog').close()">Cancel</button>
+        <button type="button" class="btn" onclick="this.closest('dialog').close(); document.getElementById('toaster').toast({ category: 'success', title: 'Profile updated' })">Save changes</button>
+      </footer>
+      <button type="button" class="btn" data-variant="ghost" data-size="icon-sm" aria-label="Close dialog" onclick="this.closest('dialog').close()"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button>
+    </div>
+  </dialog>
+
+  <ol id="toaster" class="toaster" role="list" aria-label="Notifications"></ol>
+  <script>
+  {
+    const ICON = {
+      "success": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z\"/></svg>",
+      "error": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M165.66,101.66,139.31,128l26.35,26.34a8,8,0,0,1-11.32,11.32L128,139.31l-26.34,26.35a8,8,0,0,1-11.32-11.32L116.69,128,90.34,101.66a8,8,0,0,1,11.32-11.32L128,116.69l26.34-26.35a8,8,0,0,1,11.32,11.32ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z\"/></svg>",
+      "warning": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm-8-80V80a8,8,0,0,1,16,0v56a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,172Z\"/></svg>",
+      "active": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M232,128a104,104,0,0,1-208,0c0-41,23.81-78.36,60.66-95.27a8,8,0,0,1,6.68,14.54C60.15,61.59,40,93.27,40,128a88,88,0,0,0,176,0c0-34.73-20.15-66.41-51.34-80.73a8,8,0,0,1,6.68-14.54C208.19,49.64,232,87,232,128Z\"/></svg>",
+      "waiting": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216ZM112,96v64a8,8,0,0,1-16,0V96a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V96a8,8,0,0,1,16,0Z\"/></svg>",
+      "disabled": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm88,104a87.56,87.56,0,0,1-20.41,56.28L71.72,60.4A88,88,0,0,1,216,128ZM40,128A87.56,87.56,0,0,1,60.41,71.72L184.28,195.6A88,88,0,0,1,40,128Z\"/></svg>",
+      "not-started": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M96.26,37.05A8,8,0,0,1,102,27.29a104.11,104.11,0,0,1,52,0,8,8,0,0,1-2,15.75,8.15,8.15,0,0,1-2-.26,88.09,88.09,0,0,0-44,0A8,8,0,0,1,96.26,37.05ZM53.79,55.14a104.05,104.05,0,0,0-26,45,8,8,0,0,0,15.42,4.27,88,88,0,0,1,22-38.09A8,8,0,0,0,53.79,55.14ZM43.21,151.55a8,8,0,1,0-15.42,4.28,104.12,104.12,0,0,0,26,45,8,8,0,0,0,11.41-11.22A88.14,88.14,0,0,1,43.21,151.55ZM150,213.22a88,88,0,0,1-44,0,8,8,0,1,0-4,15.49,104.11,104.11,0,0,0,52,0,8,8,0,0,0-4-15.49ZM222.65,146a8,8,0,0,0-9.85,5.58,87.91,87.91,0,0,1-22,38.08,8,8,0,1,0,11.42,11.21,104,104,0,0,0,26-45A8,8,0,0,0,222.65,146Zm-9.86-41.54a8,8,0,0,0,15.42-4.28,104,104,0,0,0-26-45,8,8,0,1,0-11.41,11.22A88,88,0,0,1,212.79,104.45Z\"/></svg>"
+    };
+    const CATS = [
+      { id: 'success', label: 'Success', meaning: 'Reached the intended successful outcome', examples: 'Done, Completed, Delivered, Resolved' },
+      { id: 'error', label: 'Error', meaning: 'Something went wrong or failed', examples: 'Failed, Delivery Failed, Processing Error' },
+      { id: 'warning', label: 'Warning', meaning: 'Requires attention or indicates a risk', examples: 'At Risk, Overdue, Needs Review' },
+      { id: 'active', label: 'Active', meaning: 'Work or processing is underway', examples: 'Busy, Processing, En Route, In Progress' },
+      { id: 'waiting', label: 'Waiting', meaning: 'Paused pending input, an event or a decision to resume', examples: 'Awaiting Info, Pending Approval, Awaiting Payment, On Hold' },
+      { id: 'disabled', label: 'Disabled', meaning: 'Explicitly made unavailable for operation or progression', examples: 'Disabled, Deactivated, Administratively Locked' },
+      { id: 'not-started', label: 'Not Started', meaning: 'Exists, but work has not begun', examples: 'New, To Do, Planned, Unstarted' },
+    ];
+    // [delivery, customer, status, category, progress %, updated]
+    const ROWS = [
+      ['DL-2041', 'Northwind Traders', 'En route', 'active', 62, '09:42'],
+      ['DL-2042', 'Contoso Pharma', 'Delivered', 'success', 100, '09:15'],
+      ['DL-2043', 'Fabrikam Foods', 'Delivery failed', 'error', 80, '10:03'],
+      ['DL-2044', 'Tailspin Toys', 'Processing', 'active', 25, '10:11'],
+      ['DL-2045', 'Litware', 'Awaiting payment', 'waiting', 10, '08:57'],
+      ['DL-2046', 'Adatum Clinics', 'Delivered', 'success', 100, '08:40'],
+      ['DL-2047', 'Proseware', 'Overdue', 'warning', 70, '07:30'],
+      ['DL-2048', 'Woodgrove Bank', 'Administratively locked', 'disabled', 40, '06:12'],
+      ['DL-2049', 'Alpine Ski House', 'Planned', 'not-started', 0, '10:20'],
+      ['DL-2050', 'Blue Yonder Air', 'En route', 'active', 85, '10:24'],
+      ['DL-2051', 'Coho Winery', 'On hold', 'waiting', 45, '09:05'],
+      ['DL-2052', 'Wide World Importers', 'At risk', 'warning', 55, '09:58'],
+      ['DL-2053', 'Lucerne Publishing', 'Completed', 'success', 100, '08:22'],
+      ['DL-2054', 'Trey Research', 'New', 'not-started', 0, '10:31'],
+    ];
+    const $ = (id) => document.getElementById(id);
+    const count = (cat) => ROWS.filter((r) => r[3] === cat).length;
+    const badge = (cat, label, solid) => `<span class="badge" data-status="${cat}"${solid ? ' data-variant="solid"' : ''}>${ICON[cat]}${label}</span>`;
+    const used = CATS.filter((c) => count(c.id));
+    let filter = '';
+
+    $('dl-bar').innerHTML = used.map((c) => `<span data-status="${c.id}" style="flex-grow:${count(c.id)}" data-tooltip="${c.label}: ${count(c.id)}"></span>`).join('');
+    $('dl-bar').setAttribute('aria-label', 'Deliveries by status: ' + used.map((c) => `${c.label} ${count(c.id)}`).join(', '));
+    $('dl-filters').innerHTML = `<button type="button" class="badge" data-variant="outline" data-filter="" aria-pressed="true">All <span class="opacity-60 tabular-nums">${ROWS.length}</span></button>`
+      + CATS.map((c) => `<button type="button" class="badge" data-status="${c.id}" data-filter="${c.id}" aria-pressed="false">${c.label} <span class="opacity-60 tabular-nums">${count(c.id)}</span></button>`).join('');
+    $('dl-ref').innerHTML = CATS.map((c) => `<tr><td>${badge(c.id, c.label)}</td><td>${badge(c.id, c.label, true)}</td><td>${c.meaning}</td><td class="text-muted-foreground">${c.examples}</td></tr>`).join('');
+
+    const renderRows = () => {
+      $('dl-rows').innerHTML = ROWS.filter((r) => !filter || r[3] === filter).map(([id, who, status, cat, pct, at]) =>
+        `<tr><td class="font-medium tabular-nums">${id}</td><td>${who}</td><td>${badge(cat, status, $('dl-solid').checked)}</td>`
+        + `<td><div class="progress w-24" data-status="${cat}" role="progressbar" aria-label="${id} progress" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div></td>`
+        + `<td class="text-end tabular-nums text-muted-foreground">${at}</td></tr>`).join('');
+      for (const b of $('dl-filters').children) b.setAttribute('aria-pressed', String(b.dataset.filter === filter));
+    };
+    $('dl-filters').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-filter]');
+      if (!b) return;
+      filter = b.dataset.filter === filter ? '' : b.dataset.filter;
+      renderRows();
+    });
+    $('dl-solid').addEventListener('change', renderRows);
+    renderRows();
+  }
+  // Stepper demo: finishing creates the shipment, then starts again
+  document.getElementById('ship-stepper').addEventListener('stepper:finish', (event) => {
+    document.getElementById('toaster').toast({ category: 'success', title: 'Shipment created', description: '2 parcels to Fabrikam Foods, Durban.' });
+    event.currentTarget.goTo(0);
+  });
+  </script>
+</body>
+</html>
