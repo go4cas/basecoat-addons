@@ -10,18 +10,18 @@
     // The mode saved by basecoat.theme.toggle(), before first paint
     try { if (localStorage.getItem('themeMode') === 'dark') document.documentElement.classList.add('dark'); } catch (_) {}
   </script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/basecoat-css@1.4.9/dist/basecoat-mira.cdn.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/basecoat-css@1.5.0/dist/basecoat-mira.cdn.min.css">
   <link rel="stylesheet" href="utilities.css">
   <link rel="stylesheet" href="components/status/status.css">
   <link rel="stylesheet" href="components/timeline/timeline.css">
   <link rel="stylesheet" href="components/stepper/stepper.css">
   <style>
-    /* Basecoat 1.4.9 Mira: destructive buttons put red-600 text on a red tint (4:1).
+    /* Basecoat 1.5.0 Mira: destructive buttons put red-600 text on a red tint (4:1).
        Darker red in light mode, near-white in dark mode, so the hover tint also passes 4.5:1. */
     .btn[data-variant="destructive"] { color: oklch(44.4% 0.177 26.899); }
     html.dark .btn[data-variant="destructive"] { color: var(--foreground); }
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/basecoat-css@1.4.9/dist/js/all.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/basecoat-css@1.5.0/dist/js/all.min.js" defer></script>
   <script src="components/stepper/stepper.js" defer></script>
 </head>
 <body>
@@ -114,7 +114,7 @@
     <div class="alert">
       <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"/></svg>
       <h2>No Tailwind on this page</h2>
-      <p>Just the prebuilt Basecoat CSS (Mira), a 3 KB utilities file, Basecoat's JavaScript, and our own add-ons: status categories, a timeline and a stepper.</p>
+      <p>Just the prebuilt Basecoat CSS (Mira), a small utilities file, Basecoat's JavaScript, and our own add-ons: status categories, a timeline and a stepper.</p>
     </div>
 
     <!-- Status categories (status.css) -->
@@ -256,6 +256,90 @@
             <li data-state="complete"><div><h3>Verify your email</h3><p>Done on 2 December</p></div></li>
             <li aria-current="step"><div><h3>Invite your team</h3><p>1 of 3 invitations accepted</p></div></li>
             <li><div><h3>Connect billing</h3><p>Add a payment method</p></div></li>
+          </ol>
+        </div>
+      </section>
+    </div>
+
+    <!-- AI: message, bubble, trace, code block, item and input group. Patterns adapted from Basecoat's AI guides (MIT). -->
+    <div class="card">
+      <header>
+        <h2>AI assistant</h2>
+        <p>Built from Basecoat's own chat components. The replies are scripted, and nothing you type is sent anywhere.</p>
+      </header>
+      <section class="grid md:grid-cols-2 gap-6">
+        <div class="grid gap-3 min-w-0" id="ai-chat">
+          <div id="ai-log" class="flex flex-col gap-4 h-96 overflow-y-auto overscroll-contain" role="log" aria-label="Conversation" tabindex="0">
+            <div class="message" data-align="end">
+              <div><span class="sr-only">You</span><div class="bubble" data-variant="muted"><p>Why did DL-2043 fail?</p></div></div>
+            </div>
+            <div class="message">
+              <div class="gap-3">
+                <span class="sr-only">Assistant</span>
+                <ol class="trace" role="list" aria-label="Activity">
+                  <li>
+                    <details>
+                      <summary class="trace-line"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg><span>Checked the delivery log</span></summary>
+                      <div><div class="code-block" data-size="sm"><pre data-wrap tabindex="0" role="region" aria-label="Delivery log"><code>09:12 Out for delivery, van 14
+10:03 Nobody home, card left
+10:05 Customer emailed</code></pre></div></div>
+                    </details>
+                  </li>
+                </ol>
+                <p class="text-sm">Nobody was home at 10:03, so the driver left a card. Van 14 has space tomorrow between 08:00 and 12:00.</p>
+                <form id="ai-approval" class="item" data-variant="outline" data-size="sm">
+                  <section><h3>Rebook DL-2043?</h3><p>Tomorrow, 08:00 to 12:00.</p></section>
+                  <div class="flex gap-2">
+                    <button class="btn" data-size="sm" data-variant="outline" value="deny">Deny</button>
+                    <button class="btn" data-size="sm" value="approve">Approve</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+          <div id="ai-suggestions" class="flex flex-wrap gap-2" role="group" aria-label="Suggested questions"></div>
+          <form id="ai-form" class="input-group" data-orientation="vertical">
+            <textarea class="min-h-16 max-h-40 p-3" name="prompt" rows="2" aria-label="Message" placeholder="Ask about a delivery…" required></textarea>
+            <footer data-align="block-end">
+              <button type="submit" class="btn rounded-full ms-auto" data-size="icon" aria-label="Send"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16,0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,205.66,117.66Z"/></svg></button>
+            </footer>
+          </form>
+        </div>
+        <div class="flex flex-col gap-3 min-w-0">
+          <h3 class="text-sm font-medium">Agent activity</h3>
+          <ol class="trace" role="list" aria-label="Agent activity">
+            <li>
+              <details open>
+                <summary class="trace-line"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H128a8,8,0,0,1,0-16h88A8,8,0,0,1,224,128ZM128,72h88a8,8,0,0,0,0-16H128a8,8,0,0,0,0,16Zm88,112H128a8,8,0,0,0,0,16h88a8,8,0,0,0,0-16ZM82.34,42.34,56,68.69,45.66,58.34A8,8,0,0,0,34.34,69.66l16,16a8,8,0,0,0,11.32,0l32-32A8,8,0,0,0,82.34,42.34Zm0,64L56,132.69,45.66,122.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32,0l32-32a8,8,0,0,0-11.32-11.32Zm0,64L56,196.69,45.66,186.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32,0l32-32a8,8,0,0,0-11.32-11.32Z"/></svg><span>Plan: reroute van 14</span><small class="text-muted-foreground">2 of 4 done</small></summary>
+                <div>
+                  <ol class="trace" role="list" aria-label="Plan steps">
+                    <li class="trace-line"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg><span>Load today's stops</span><span class="sr-only">(done)</span></li>
+                    <li class="trace-line"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg><span>Check road closures</span><span class="sr-only">(done)</span></li>
+                    <li class="trace-line"><svg class="motion-safe:animate-spin" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M232,128a104,104,0,0,1-208,0c0-41,23.81-78.36,60.66-95.27a8,8,0,0,1,6.68,14.54C60.15,61.59,40,93.27,40,128a88,88,0,0,0,176,0c0-34.73-20.15-66.41-51.34-80.73a8,8,0,0,1,6.68-14.54C208.19,49.64,232,87,232,128Z"/></svg><span class="shimmer">Compare three routes</span><span class="sr-only">(in progress)</span></li>
+                    <li class="trace-line"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M96.26,37.05A8,8,0,0,1,102,27.29a104.11,104.11,0,0,1,52,0,8,8,0,0,1-2,15.75,8.15,8.15,0,0,1-2-.26,88.09,88.09,0,0,0-44,0A8,8,0,0,1,96.26,37.05ZM53.79,55.14a104.05,104.05,0,0,0-26,45,8,8,0,0,0,15.42,4.27,88,88,0,0,1,22-38.09A8,8,0,0,0,53.79,55.14ZM43.21,151.55a8,8,0,1,0-15.42,4.28,104.12,104.12,0,0,0,26,45,8,8,0,0,0,11.41-11.22A88.14,88.14,0,0,1,43.21,151.55ZM150,213.22a88,88,0,0,1-44,0,8,8,0,1,0-4,15.49,104.11,104.11,0,0,0,52,0,8,8,0,0,0-4-15.49ZM222.65,146a8,8,0,0,0-9.85,5.58,87.91,87.91,0,0,1-22,38.08,8,8,0,1,0,11.42,11.21,104,104,0,0,0,26-45A8,8,0,0,0,222.65,146Zm-9.86-41.54a8,8,0,0,0,15.42-4.28,104,104,0,0,0-26-45,8,8,0,1,0-11.41,11.22A88,88,0,0,1,212.79,104.45Z"/></svg><span>Send the new route to the driver</span><span class="sr-only">(to do)</span></li>
+                  </ol>
+                </div>
+              </details>
+            </li>
+            <li>
+              <details open>
+                <summary class="trace-line text-destructive hover:text-destructive"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M128,128a8,8,0,0,1-3,6.25l-40,32a8,8,0,1,1-10-12.5L107.19,128,75,102.25a8,8,0,1,1,10-12.5l40,32A8,8,0,0,1,128,128Zm48,24H136a8,8,0,0,0,0,16h40a8,8,0,0,0,0-16Zm56-96V200a16,16,0,0,1-16,16H40a16,16,0,0,1-16-16V56A16,16,0,0,1,40,40H216A16,16,0,0,1,232,56ZM216,200V56H40V200H216Z"/></svg><span>Failed to email Litware</span></summary>
+                <div><div class="code-block" data-size="sm"><pre data-wrap tabindex="0" role="region" aria-label="Error"><code>send_email("accounts@litware.example")
+Mailbox full. Try again later.</code></pre></div></div>
+              </details>
+            </li>
+            <li>
+              <details open>
+                <summary class="trace-line"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24h0A104,104,0,1,0,232,128,104.12,104.12,0,0,0,128,24Zm88,104a87.61,87.61,0,0,1-3.33,24H174.16a157.44,157.44,0,0,0,0-48h38.51A87.61,87.61,0,0,1,216,128ZM102,168H154a115.11,115.11,0,0,1-26,45A115.27,115.27,0,0,1,102,168Zm-3.9-16a140.84,140.84,0,0,1,0-48h59.88a140.84,140.84,0,0,1,0,48ZM40,128a87.61,87.61,0,0,1,3.33-24H81.84a157.44,157.44,0,0,0,0,48H43.33A87.61,87.61,0,0,1,40,128ZM154,88H102a115.11,115.11,0,0,1,26-45A115.27,115.27,0,0,1,154,88Zm52.33,0H170.71a135.28,135.28,0,0,0-22.3-45.6A88.29,88.29,0,0,1,206.37,88ZM107.59,42.4A135.28,135.28,0,0,0,85.29,88H49.63A88.29,88.29,0,0,1,107.59,42.4ZM49.63,168H85.29a135.28,135.28,0,0,0,22.3,45.6A88.29,88.29,0,0,1,49.63,168Zm98.78,45.6a135.28,135.28,0,0,0,22.3-45.6h35.66A88.29,88.29,0,0,1,148.41,213.6Z"/></svg><span>Used 3 sources</span></summary>
+                <div>
+                  <ol class="trace" role="list" aria-label="Sources">
+                    <li><a class="trace-line" href="https://basecoatui.com/ai-elements/chat/" target="_blank" rel="noopener"><span>Chat guide</span><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M200,64V168a8,8,0,0,1-16,0V83.31L69.66,197.66a8,8,0,0,1-11.32-11.32L172.69,72H88a8,8,0,0,1,0-16H192A8,8,0,0,1,200,64Z"/></svg><span class="sr-only">(opens in a new tab)</span></a></li>
+                    <li><a class="trace-line" href="https://basecoatui.com/components/trace/" target="_blank" rel="noopener"><span>Trace</span><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M200,64V168a8,8,0,0,1-16,0V83.31L69.66,197.66a8,8,0,0,1-11.32-11.32L172.69,72H88a8,8,0,0,1,0-16H192A8,8,0,0,1,200,64Z"/></svg><span class="sr-only">(opens in a new tab)</span></a></li>
+                    <li><a class="trace-line" href="https://basecoatui.com/components/message/" target="_blank" rel="noopener"><span>Message</span><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M200,64V168a8,8,0,0,1-16,0V83.31L69.66,197.66a8,8,0,0,1-11.32-11.32L172.69,72H88a8,8,0,0,1,0-16H192A8,8,0,0,1,200,64Z"/></svg><span class="sr-only">(opens in a new tab)</span></a></li>
+                  </ol>
+                </div>
+              </details>
+            </li>
           </ol>
         </div>
       </section>
@@ -588,6 +672,60 @@
     document.getElementById('toaster').toast({ category: 'success', title: 'Shipment created', description: '2 parcels to Fabrikam Foods, Durban.' });
     event.currentTarget.goTo(0);
   });
+  // AI demo: scripted replies, streamed word by word
+  {
+    const $ = (id) => document.getElementById(id);
+    const ICON_DONE = "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z\"/></svg>";
+    const ICON_DENIED = "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M165.66,101.66,139.31,128l26.35,26.34a8,8,0,0,1-11.32,11.32L128,139.31l-26.34,26.35a8,8,0,0,1-11.32-11.32L116.69,128,90.34,101.66a8,8,0,0,1,11.32-11.32L128,116.69l26.34-26.35a8,8,0,0,1,11.32,11.32ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z\"/></svg>";
+    const SPINNER = "<svg class=\"motion-safe:animate-spin\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M232,128a104,104,0,0,1-208,0c0-41,23.81-78.36,60.66-95.27a8,8,0,0,1,6.68,14.54C60.15,61.59,40,93.27,40,128a88,88,0,0,0,176,0c0-34.73-20.15-66.41-51.34-80.73a8,8,0,0,1,6.68-14.54C208.19,49.64,232,87,232,128Z\"/></svg>";
+    const REPLIES = {
+      'What is at risk today?': ['Checked 14 deliveries', 'Two need attention. DL-2047 for Proseware is overdue, and DL-2052 for Wide World Importers is at risk at 55%.'],
+      'Draft an apology': ['Read the DL-2043 history', 'Hello Fabrikam Foods, we missed you at 10:03 today. Sorry for the trouble. Reply with a time that suits you and we will come back.'],
+    };
+    const FALLBACK = ['Looked for a scripted reply', 'This is a demo, so I only know the suggested questions.'];
+    const log = $('ai-log'), form = $('ai-form'), field = form.elements.prompt;
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    const instant = matchMedia('(prefers-reduced-motion: reduce)');
+    const toEnd = () => { log.scrollTop = log.scrollHeight; };
+    let busy = false;
+
+    const add = (markup) => { log.insertAdjacentHTML('beforeend', markup); toEnd(); return log.lastElementChild; };
+    const stream = async (el, text) => {
+      if (instant.matches) { el.textContent = text; toEnd(); return; }
+      for (const word of text.split(' ')) { el.append((el.textContent ? ' ' : '') + word); toEnd(); await wait(30); }
+    };
+    const ask = async (question) => {
+      if (busy || !question) return;
+      busy = true;
+      log.setAttribute('aria-busy', 'true');  // screen readers wait for the whole reply
+      field.value = '';
+      add('<div class="message" data-align="end"><div><span class="sr-only">You</span><div class="bubble" data-variant="muted"><p></p></div></div></div>')
+        .querySelector('p').textContent = question;
+      const [step, answer] = REPLIES[question] ?? FALLBACK;
+      const reply = add(`<div class="message"><div class="gap-3"><span class="sr-only">Assistant</span><p class="trace-line">${SPINNER}<span class="shimmer">Thinking</span></p><p class="text-sm"></p></div></div>`);
+      const [status, text] = reply.querySelectorAll('p');
+      await wait(900);
+      status.innerHTML = `${ICON_DONE}<span>${step}</span>`;
+      await stream(text, answer);
+      log.removeAttribute('aria-busy');
+      busy = false;
+    };
+    $('ai-suggestions').innerHTML = Object.keys(REPLIES).map((q) => `<button type="button" class="btn" data-size="sm" data-variant="outline">${q}</button>`).join('');
+    $('ai-suggestions').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) ask(b.textContent); });
+    form.addEventListener('submit', (e) => { e.preventDefault(); ask(field.value.trim()); });
+    field.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
+    });
+    $('ai-approval').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const ok = e.submitter?.value === 'approve';
+      const done = document.createElement('p');
+      done.className = 'trace-line';
+      done.innerHTML = `${ok ? ICON_DONE : ICON_DENIED}<span>${ok ? 'Approved: DL-2043 is rebooked for tomorrow' : 'Denied: DL-2043 was not rebooked'}</span>`;
+      e.currentTarget.replaceWith(done);
+      log.focus({ preventScroll: true });
+    });
+  }
   </script>
 </body>
 </html>

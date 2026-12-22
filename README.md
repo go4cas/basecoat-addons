@@ -2,7 +2,7 @@
 
 Extra components for [Basecoat](https://basecoatui.com), and a way to use it without installing Tailwind. Plain CSS and JavaScript, no build step.
 
-Open `index.html` in a browser to see everything on one page. It needs an internet connection, because Basecoat loads from a CDN.
+Open `index.html` in a browser to see everything on one page. It includes an AI assistant section, built only from Basecoat's own components and adapted from its [AI guides](https://basecoatui.com/ai-elements/chat/). It needs an internet connection, because Basecoat loads from a CDN.
 
 ## Components
 
@@ -19,11 +19,11 @@ Each folder works on its own: copy the ones you need.
 Load Basecoat's prebuilt stylesheet, then `utilities.css`, then the components:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/basecoat-css@1.4.9/dist/basecoat-mira.cdn.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/basecoat-css@1.5.0/dist/basecoat-mira.cdn.min.css">
 <link rel="stylesheet" href="utilities.css">
 <link rel="stylesheet" href="components/stepper/stepper.css">
 
-<script src="https://cdn.jsdelivr.net/npm/basecoat-css@1.4.9/dist/js/all.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/basecoat-css@1.5.0/dist/js/all.min.js" defer></script>
 <script src="components/stepper/stepper.js" defer></script>
 ```
 
@@ -44,4 +44,4 @@ Load Basecoat's prebuilt stylesheet, then `utilities.css`, then the components:
 
 ## Licence
 
-MIT. Basecoat is a separate project, also MIT. The demo's icons are from [Phosphor](https://phosphoricons.com) (MIT).
+MIT. Basecoat is a separate project, also MIT. The AI section adapts Basecoat's AI examples, which are based on [shadcn/ui](https://ui.shadcn.com) (MIT, © 2023 shadcn). The demo's icons are from [Phosphor](https://phosphoricons.com) (MIT).
