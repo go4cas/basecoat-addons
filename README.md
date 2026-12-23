@@ -19,11 +19,11 @@ Each folder works on its own: copy the ones you need.
 Load Basecoat's prebuilt stylesheet, then `utilities.css`, then the components:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/basecoat-css@1.5.0/dist/basecoat-mira.cdn.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/basecoat-css@1.5.1/dist/basecoat-mira.cdn.min.css">
 <link rel="stylesheet" href="utilities.css">
 <link rel="stylesheet" href="components/stepper/stepper.css">
 
-<script src="https://cdn.jsdelivr.net/npm/basecoat-css@1.5.0/dist/js/all.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/basecoat-css@1.5.1/dist/js/all.min.js" defer></script>
 <script src="components/stepper/stepper.js" defer></script>
 ```
 

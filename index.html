@@ -10,18 +10,18 @@
     // The mode saved by basecoat.theme.toggle(), before first paint
     try { if (localStorage.getItem('themeMode') === 'dark') document.documentElement.classList.add('dark'); } catch (_) {}
   </script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/basecoat-css@1.5.0/dist/basecoat-mira.cdn.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/basecoat-css@1.5.1/dist/basecoat-mira.cdn.min.css">
   <link rel="stylesheet" href="utilities.css">
   <link rel="stylesheet" href="components/status/status.css">
   <link rel="stylesheet" href="components/timeline/timeline.css">
   <link rel="stylesheet" href="components/stepper/stepper.css">
   <style>
-    /* Basecoat 1.5.0 Mira: destructive buttons put red-600 text on a red tint (4:1).
+    /* Basecoat 1.5.1 Mira: destructive buttons put red-600 text on a red tint (4:1).
        Darker red in light mode, near-white in dark mode, so the hover tint also passes 4.5:1. */
     .btn[data-variant="destructive"] { color: oklch(44.4% 0.177 26.899); }
     html.dark .btn[data-variant="destructive"] { color: var(--foreground); }
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/basecoat-css@1.5.0/dist/js/all.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/basecoat-css@1.5.1/dist/js/all.min.js" defer></script>
   <script src="components/stepper/stepper.js" defer></script>
 </head>
 <body>
